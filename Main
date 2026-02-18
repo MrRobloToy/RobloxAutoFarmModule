@@ -1,0 +1,67 @@
+local library = loadstring(game:HttpGet("https://raw.githubusercontent.com/xHeptc/Kavo-UI-Library/main/source.lua"))()
+local window = library.CreateLib("TOY HUB (EVADE)", "Midnight")
+local mainTab = window:NewTab("Main")
+local section = mainTab:NewSection("Main")
+
+local workspace = game:GetService("Workspace")
+local players = game:GetService("Players")
+local player = players.LocalPlayer
+
+local folder = workspace:WaitForChild("Game"):WaitForChild("Effects"):WaitForChild("Tickets")
+local autoFarmEnabled = false
+local eventFarmEnabled = false
+
+local function getPlatform()
+	local p = workspace:FindFirstChild("PlatformPartForPlayer")
+	if not p then
+		p = Instance.new("Part")
+		p.Name = "PlatformPartForPlayer"
+		p.Size = Vector3.new(25, 1, 25)
+		p.Anchored = true
+		p.Transparency = 1
+		p.CanCollide = true
+		p.Position = Vector3.new(84.167, 482.863, 74.518)
+		p.Parent = workspace
+	end
+	return p
+end
+
+local function runLogic()
+	local char = player.Character
+	if not char then return end
+	local rootPart = char:FindFirstChild("HumanoidRootPart")
+	if not rootPart then return end
+
+	if eventFarmEnabled then
+		local parts = folder:GetChildren()
+		if #parts > 0 then
+			local target = parts[1]:FindFirstChild("HumanoidRootPart")
+			if target then
+				rootPart.CFrame = target.CFrame
+			end
+		else
+			rootPart.CFrame = getPlatform().CFrame + Vector3.new(0, 3, 0)
+		end
+	elseif autoFarmEnabled then
+		rootPart.CFrame = getPlatform().CFrame + Vector3.new(0, 3, 0)
+	end
+end
+
+section:NewToggle("Auto Farm", "Teleport to platform", function(state)
+	autoFarmEnabled = state
+	if state then eventFarmEnabled = false end
+end)
+
+section:NewToggle("Event Farm", "Teleport to tickets", function(state)
+	eventFarmEnabled = state
+	if state then autoFarmEnabled = false end
+end)
+
+task.spawn(function()
+	while true do
+		if autoFarmEnabled or eventFarmEnabled then
+			runLogic()
+		end
+		task.wait(0.1)
+	end
+end)
